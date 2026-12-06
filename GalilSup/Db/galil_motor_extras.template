@@ -2147,7 +2147,8 @@ record(calcout,"$(P)$(M)_PD_ALERT") {
     field(INPA, "$(P)$(M)_PD")
 	field(INPB, "$(P)$(M)_PD_SP")
 	field(INPC, "$(P)$(M)_PD_ENABLE")
-	field(CALC, "C==1&&A!=B")
+    field(INPD, "$(P)$(M).DISA")  #  usually set via $(P)$(M)_able
+	field(CALC, "D==0&&C==1&&A!=B")
 	field(OOPT, "When Zero")
 	field(OUT, "$(P)$(M)_PD_TIMER.PROC PP")
     info(archive, "VAL")
