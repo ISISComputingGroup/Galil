@@ -264,6 +264,8 @@
 
 #define GalilMotorPosSyncTotalString			"MOTOR_POS_SYNC_TOTAL"
 
+#define GalilMotorPwrDetString			"MOTOR_PWRDET"
+
 //C++ "To String with Precision" static function template
 template <typename T>
 string tsp(const T a_value, const int n = 6);
@@ -699,6 +701,7 @@ protected:
   int GalilEncoderSmooth_;
   int GalilMotorDly_;
   int GalilMotorPosSyncTotal_;
+  int GalilMotorPwrDet_;
 
   int GalilHomingRoutine_;
 

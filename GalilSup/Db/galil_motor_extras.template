@@ -2098,3 +2098,83 @@ record(bo, "$(P)$(M)_ctrl_disable")
     field(ONAM,"Disable")
     field(OUT, "$(P)$(M)_able PP")
 }
+
+##
+## power off detection
+## galil variable names can be up to 8 characters
+##
+
+## write a new detection value, autosave SP so we know what 
+## should be there after a restart
+## store value in galil controller so it can det pdet variable
+## on home or position define
+record(longout,"$(P)$(M)_PD_SP") {
+    field(DESC, "Set Power off detect value")
+    field(DTYP, "asynInt32")
+    field(OUT, "@asyn($(PORT),$(ADDR))MOTOR_PWRDET")
+	field(SCAN, "Passive")
+    # set a default non-zero as zero in galil is a problem
+    # and is never a test value
+    field(VAL, "2")
+    field(PINI, "YES")
+    info(autosaveFields_pass0, "VAL")
+    info(archive, "VAL")
+}
+
+record(ai,"$(P)$(M)_PD") {
+    field(DESC, "Get Power off detect value")
+    field(DTYP, "asynFloat64")
+    field(INP,  "@asyn($(PORT),0)USER_VAR pdet$(ADDR)")
+	field(SCAN, "10 second")
+    field(SDIS, "$(P)$(M)_PD_SP.PACT")
+	field(FLNK, "$(P)$(M)_PD_ALERT.PROC")
+    info(archive, "VAL")
+}
+
+record(bo,"$(P)$(M)_PD_ENABLE") {
+    field(DESC, "Enable Power off detect")
+    field(VAL, "1")
+    field(ZNAM, "NO")
+    field(ONAM, "YES")
+    info(autosaveFields, "VAL")
+    info(archive, "VAL")
+}
+
+## 0 = ok, 1 = problem
+record(calcout,"$(P)$(M)_PD_ALERT") {
+    field(DESC, "Power off detect check")
+	field(SCAN, "Passive")
+    field(INPA, "$(P)$(M)_PD")
+	field(INPB, "$(P)$(M)_PD_SP")
+	field(INPC, "$(P)$(M)_PD_ENABLE")
+	field(CALC, "C==1&&A!=B")
+	field(OOPT, "When Zero")
+	field(OUT, "$(P)$(M)_PD_TIMER.PROC PP")
+    info(archive, "VAL")
+}
+
+## reset to OK state after handling power off
+record(longout,"$(P)$(M)_PD_RESET") {
+    field(DESC, "Power off detection reset")
+	field(SCAN, "Passive")
+    field(OMSL, "closed_loop")
+    field(DOL, "$(P)$(M)_PD_SP")
+    field(OUT,  "@asyn($(PORT),0)USER_VAR pdet$(ADDR)")
+}
+
+## how often we should set a new test value
+## A = 360 means 3600 seconds as we are on 10 second scan link
+## Changing value is only a check in case it got saved into galil
+## firmware so changing this once per ioc run is fine 
+## make sure we don't set a new value too soon
+## after ioc startup in case of a quick restart causing a race condition 
+record(calcout, "$(P)$(M)_PD_TIMER") {
+	field(DESC, "Set new PWRDET test value")
+	field(CALC, "A = 360; A := A + 1")
+	field(INPA, "0")
+	field(OOPT, "When Non-zero")
+	field(DOPT, "Use OCAL")
+	field(OCAL, "CEIL(RNDM*100)+1")
+	field(OUT, "$(P)$(M)_PD_SP PP")
+    field(FLNK, "$(P)$(M)_PD_RESET.PROC")
+}
