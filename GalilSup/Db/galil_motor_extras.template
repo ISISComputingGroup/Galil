@@ -2100,7 +2100,7 @@ record(bo, "$(P)$(M)_ctrl_disable")
 }
 
 ##
-## power off detection
+## power failure detection
 ## galil variable names can be up to 8 characters
 ##
 
@@ -2109,7 +2109,7 @@ record(bo, "$(P)$(M)_ctrl_disable")
 ## store value in galil controller so it can det pdet variable
 ## on home or position define
 record(longout,"$(P)$(M)_PD_SP") {
-    field(DESC, "Set Power off detect value")
+    field(DESC, "Set Power fail detect value")
     field(DTYP, "asynInt32")
     field(OUT, "@asyn($(PORT),$(ADDR))MOTOR_PWRDET")
 	field(SCAN, "Passive")
@@ -2121,46 +2121,69 @@ record(longout,"$(P)$(M)_PD_SP") {
     info(archive, "VAL")
 }
 
+record(ai,"$(P)$(M)_PD_SCAN") {
+	field(SCAN, "10 second")
+	field(FLNK, "$(P)$(M)_PD.PROC")
+}
+
 record(ai,"$(P)$(M)_PD") {
-    field(DESC, "Get Power off detect value")
+    field(DESC, "Get Power fail detect value")
     field(DTYP, "asynFloat64")
     field(INP,  "@asyn($(PORT),0)USER_VAR pdet$(ADDR)")
-	field(SCAN, "10 second")
+	field(SCAN, "Passive")
     field(SDIS, "$(P)$(M)_PD_SP.PACT")
 	field(FLNK, "$(P)$(M)_PD_ALERT.PROC")
     info(archive, "VAL")
 }
 
 record(bo,"$(P)$(M)_PD_ENABLE") {
-    field(DESC, "Enable Power off detect")
+    field(DESC, "Enable Power fail detect")
     field(VAL, "1")
     field(ZNAM, "NO")
     field(ONAM, "YES")
+    field(FLNK, "$(P)$(M)_PD.PROC")
     info(autosaveFields, "VAL")
     info(archive, "VAL")
 }
 
-## 0 = ok, 1 = problem
+## CALC: 0 = ok, 1 = problem detected, 2 = not checking
 record(calcout,"$(P)$(M)_PD_ALERT") {
-    field(DESC, "Power off detect check")
+    field(DESC, "Power failure check")
 	field(SCAN, "Passive")
     field(INPA, "$(P)$(M)_PD")
 	field(INPB, "$(P)$(M)_PD_SP")
 	field(INPC, "$(P)$(M)_PD_ENABLE")
     field(INPD, "$(P)$(M).DISA")  #  usually set via $(P)$(M)_able
-	field(CALC, "D==0&&C==1&&A!=B")
+    # unsure whether to use D in check as some instrument enable/disable axes manually
+    # even though they use them so at moment not using D as seems safest but may mean unused
+    # unused axes need to have _PD_ENABLE explicitly set to NO on them
+	field(CALC, "C==0?2:(A!=B)")
 	field(OOPT, "When Zero")
 	field(OUT, "$(P)$(M)_PD_TIMER.PROC PP")
+    field(FLNK, "$(P)$(M)_PD_STAT.PROC")
     info(archive, "VAL")
 }
 
+## Homed or Position reset since power failure?
+record(mbbi, "$(P)$(M)_PD_STAT") {
+    field(DESC, "Position defined since power failure")
+    field(INP, "$(P)$(M)_PD_ALERT")
+    field(ZRST, "YES")
+    field(ONST, "NO")
+    field(TWST, "NOT_CHECKED")
+    field(ONSV, "MINOR")
+    info(alarm, "Motors")
+}
+
 ## reset to OK state after handling power off
-record(longout,"$(P)$(M)_PD_RESET") {
+record(ao,"$(P)$(M)_PD_RESET") {
     field(DESC, "Power off detection reset")
+    field(DTYP, "asynFloat64")
 	field(SCAN, "Passive")
     field(OMSL, "closed_loop")
     field(DOL, "$(P)$(M)_PD_SP")
     field(OUT,  "@asyn($(PORT),0)USER_VAR pdet$(ADDR)")
+    field(FLNK, "$(P)$(M)_PD.PROC")
 }
 
 ## how often we should set a new test value
@@ -2176,6 +2199,10 @@ record(calcout, "$(P)$(M)_PD_TIMER") {
 	field(OOPT, "When Non-zero")
 	field(DOPT, "Use OCAL")
 	field(OCAL, "CEIL(RNDM*100)+1")
+	field(OUT, "$(P)$(M)_PD_UPDATE PP")
+}
+
+record(ao,"$(P)$(M)_PD_UPDATE") {
 	field(OUT, "$(P)$(M)_PD_SP PP")
     field(FLNK, "$(P)$(M)_PD_RESET.PROC")
 }
