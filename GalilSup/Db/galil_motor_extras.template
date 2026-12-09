@@ -2171,6 +2171,7 @@ record(mbbi, "$(P)$(M)_PD_STAT") {
     field(ZRST, "YES")
     field(ONST, "NO")
     field(TWST, "NOT_CHECKED")
+    field(VAL, "2")
     field(ONSV, "MINOR")
     info(alarm, "Motors")
 }
