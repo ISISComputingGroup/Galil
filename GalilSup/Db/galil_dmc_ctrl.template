@@ -590,68 +590,22 @@ record(event, "$(P)_DISABLE_ALL_MOTORS") {
     field(DTYP, "Soft Channel")
 }
 
-
 ##
 ## power off detection
 ##
 
-## write a new detection value, autosave SP so we know what 
-## should be there after a restart
-record(ao,"$(P)PWRDET:SP") {
-    field(DESC, "Set Power off detect value")
-    field(DTYP, "asynFloat64")
-    field(OUT, "@asyn($(PORT),0)USER_VAR pwrdet")
-	field(SCAN, "Passive")
-    # set a default non-zero as zero in galil is a problem
-    # and is never a test value
-    field(VAL, "2")
-    info(autosaveFields_pass0, "VAL")
-    info(archive, "VAL")
-}
-
-record(ai,"$(P)PWRDET") {
-    field(DESC, "Get Power off detect value")
-    field(DTYP, "asynFloat64")
-    field(INP,  "@asyn($(PORT),0)USER_VAR pwrdet")
-	field(SCAN, "10 second")
-    field(SDIS, "$(P)PWRDET:SP.PACT")
-	field(FLNK, "$(P)PWRDET:ALERT.PROC")
-    info(archive, "VAL")
+## bits set from motor_extras $(P)$(M)_PD_CTRLUPD records 
+record(mbboDirect,"$(P)PWRDET:BITS") {
+    field(FLNK, "$(P)PWRDET:ALERT.PROC")
 }
 
 ## 0 = ok, 1 = problem
 record(calcout,"$(P)PWRDET:ALERT") {
     field(DESC, "Power off detect check")
 	field(SCAN, "Passive")
-    field(INPA, "$(P)PWRDET")
-	field(INPB, "$(P)PWRDET:SP")
-	field(CALC, "A!=B")
-	field(OOPT, "When Zero")
-	field(OUT, "$(P)PWRDET:TIMER.PROC PP")
+    field(INPA, "$(P)PWRDET:BITS")
+    field(CALC, "A!=0?1:0")
     info(archive, "VAL")
-}
-
-## reset to OK state after handling power off
-record(bo,"$(P)PWRDET:RESET:SP") {
-    field(DESC, "Power off detection reset")
-	field(SCAN, "Passive")
-	field(FLNK, "$(P)PWRDET:SP.PROC")
-}
-
-## how often we should set a new test value
-## A = 360 means 3600 seconds as we are on 10 second scan link
-## Changing value is only a check in case it got saved into galil
-## firmware so changing this once per ioc run is fine 
-## make sure we don't set a new value too soon
-## after ioc startup in case of a quick restart causing a race condition 
-record(calcout, "$(P)PWRDET:TIMER") {
-	field(DESC, "Set new PWRDET test value")
-	field(CALC, "A = 360; A := A + 1")
-	field(INPA, "0")
-	field(OOPT, "When Non-zero")
-	field(DOPT, "Use OCAL")
-	field(OCAL, "CEIL(RNDM*100)+1")
-	field(OUT, "$(P)PWRDET:SP PP")
 }
 
 #end

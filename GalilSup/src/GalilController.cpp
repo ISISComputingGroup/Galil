@@ -851,6 +851,7 @@ GalilController::GalilController(const char *portName, const char *address, doub
   createParam(GalilEncoderSmoothString, asynParamFloat64, &GalilEncoderSmooth_);
   createParam(GalilMotorDlyString, asynParamFloat64, &GalilMotorDly_);
   createParam(GalilMotorPosSyncTotalString, asynParamFloat64, &GalilMotorPosSyncTotal_);
+  createParam(GalilMotorPwrDetString, asynParamInt32, &GalilMotorPwrDet_);
 
   createParam(GalilCommunicationErrorString, asynParamInt32, &GalilCommunicationError_);
 
