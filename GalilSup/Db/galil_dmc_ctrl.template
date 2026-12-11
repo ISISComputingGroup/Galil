@@ -590,4 +590,22 @@ record(event, "$(P)_DISABLE_ALL_MOTORS") {
     field(DTYP, "Soft Channel")
 }
 
+##
+## power off detection
+##
+
+## bits set from motor_extras $(P)$(M)_PD_CTRLUPD records 
+record(mbboDirect,"$(P)PWRDET:BITS") {
+    field(FLNK, "$(P)PWRDET:ALERT.PROC")
+}
+
+## 0 = ok, 1 = problem
+record(calcout,"$(P)PWRDET:ALERT") {
+    field(DESC, "Power off detect check")
+	field(SCAN, "Passive")
+    field(INPA, "$(P)PWRDET:BITS")
+    field(CALC, "A!=0?1:0")
+    info(archive, "VAL")
+}
+
 #end

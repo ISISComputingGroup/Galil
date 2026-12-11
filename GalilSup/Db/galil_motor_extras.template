@@ -2173,7 +2173,16 @@ record(mbbi, "$(P)$(M)_PD_STAT") {
     field(TWST, "NOT_CHECKED")
     field(VAL, "2")
     field(ONSV, "MINOR")
+    field(FLNK, "$(P)$(M)_PD_CTRLUPD.PROC")
     info(alarm, "Motors")
+}
+
+## update controller power detect summary variable 
+record(calcout, "$(P)$(M)_PD_CTRLUPD") {
+    field(DESC, "update controller power detect")
+    field(INPA, "$(P)$(M)_PD_STAT")
+    field(CALC, "A==1?1:0")
+    field(OUT, "$(P)$(CTRL)PWRDET:BITS.B$(ADDR) PP")
 }
 
 ## reset to OK state after handling power off
