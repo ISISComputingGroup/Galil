@@ -594,7 +594,7 @@ record(event, "$(P)_DISABLE_ALL_MOTORS") {
 ## power off detection
 ##
 
-## bits set from motor_extras $(P)$(M)_PD_CTRLUPD records 
+## bits set from motor_extras <motor>_PD_CTRLUPD records 
 record(mbboDirect,"$(P)PWRDET:BITS") {
     field(FLNK, "$(P)PWRDET:ALERT.PROC")
 }
@@ -605,6 +605,9 @@ record(calcout,"$(P)PWRDET:ALERT") {
 	field(SCAN, "Passive")
     field(INPA, "$(P)PWRDET:BITS")
     field(CALC, "A!=0?1:0")
+    field(HIHI, "0.5")
+    field(HHSV, "MAJOR")
+    field(ASG, "READONLY")
     info(archive, "VAL")
 }
 
