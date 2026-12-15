@@ -852,6 +852,8 @@ GalilController::GalilController(const char *portName, const char *address, doub
   createParam(GalilMotorDlyString, asynParamFloat64, &GalilMotorDly_);
   createParam(GalilMotorPosSyncTotalString, asynParamFloat64, &GalilMotorPosSyncTotal_);
   createParam(GalilMotorPwrDetString, asynParamInt32, &GalilMotorPwrDet_);
+  createParam(GalilMotorHomeDriftString, asynParamFloat64, &GalilMotorHomeDrift_);
+  createParam(GalilMotorHomeDriftTotalString, asynParamFloat64, &GalilMotorHomeDriftTotal_);
 
   createParam(GalilCommunicationErrorString, asynParamInt32, &GalilCommunicationError_);
 
@@ -1261,6 +1263,8 @@ void GalilController::setParamDefaults(void)
     setDoubleParam(i, GalilMotorEncoderSyncTol_, 0.0);
     setDoubleParam(i, GalilMotorPosSyncTotal_, 0.0);
     //setIntegerParam(i, GalilMotorStopGo_, 3);
+    setDoubleParam(i, GalilMotorHomeDrift_, 0.0);
+    setDoubleParam(i, GalilMotorHomeDriftTotal_, 0.0);
   }
   //Output compare is off
   for (i = 0; i < 2; i++)

@@ -2216,3 +2216,23 @@ record(ao,"$(P)$(M)_PD_UPDATE") {
 	field(OUT, "$(P)$(M)_PD_SP PP")
     field(FLNK, "$(P)$(M)_PD_RESET.PROC")
 }
+
+record(ai,"$(P)$(M)_HOME_DRIFT") {
+    field(DESC, "Home Drift")
+    field(DTYP, "asynFloat64")
+    field(INP,  "@asyn($(PORT),$(ADDR))MOTOR_HOME_DRIFT")
+	field(SCAN, "I/O Intr")
+    field(EGU, "$(EGU)")
+    field(PREC, "5")
+    info(archive, "VAL")
+}
+
+record(ai,"$(P)$(M)_HOME_DRIFT_TOTAL") {
+    field(DESC, "Home Drift Total")
+    field(DTYP, "asynFloat64")
+    field(INP,  "@asyn($(PORT),$(ADDR))MOTOR_HOME_DRIFT_TOTAL")
+	field(SCAN, "I/O Intr")
+    field(EGU, "$(EGU)")
+    field(PREC, "5")
+    info(archive, "VAL")
+}
