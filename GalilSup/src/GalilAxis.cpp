@@ -28,6 +28,7 @@
 #include <typeinfo>  //std::bad_typeid
 #include <vector>
 #include <algorithm> //std::replace
+#include <atomic>
 
 using namespace std; //cout ostringstream vector string
 
