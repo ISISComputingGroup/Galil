@@ -24,6 +24,7 @@
 #include <iostream>  //cout
 #include <sstream>   //ostringstream istringstream
 #include <algorithm> //std::unique, std::distance
+#include <atomic>
 
 using namespace std; //cout ostringstream vector string
 

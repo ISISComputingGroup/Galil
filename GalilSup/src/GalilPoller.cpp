@@ -25,6 +25,7 @@
 #include <string.h>
 #include <iostream>  //cout
 #include <sstream>   //ostringstream istringstream
+#include <atomic>
 #include <epicsThread.h>
 #include <shareLib.h>
 

@@ -28,6 +28,7 @@
 #include <asynOctetSyncIO.h>
 #include <asynCommonSyncIO.h>
 #include <algorithm> //std::count
+#include <atomic>
 
 using namespace std; //cout ostringstream vector string
 
