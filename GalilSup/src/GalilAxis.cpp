@@ -2798,11 +2798,9 @@ asynStatus GalilAxis::jogAfterHome(void) {
           std::cerr << "JogAfterHome:  redefine position to 0 for " << axisName_ << std::endl; 
           sprintf(pC_->cmd_, "DP%c=0", axisName_);
           pC_->sync_writeReadController();
-          //Program encoder position register
-          if (ueip_ || motorIsServo_) {
-             sprintf(pC_->cmd_, "DE%c=0", axisName_);
-             pC_->sync_writeReadController();
-          }
+          //Program encoder position register even if currently open loop
+          sprintf(pC_->cmd_, "DE%c=0", axisName_);
+          pC_->sync_writeReadController();
       } else {
           std::cerr << "JogAfterHome:  not applying home positon for " << axisName_ << std::endl; 
       }
