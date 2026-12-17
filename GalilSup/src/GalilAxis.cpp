@@ -1400,6 +1400,10 @@ asynStatus GalilAxis::syncPosition(void)
    {
        return asynSuccess;
    }
+   if (!ueip_ && 0.0 == eres) {
+       // if we are open loop and haven't defined an encoder resolution, can't correct encoder
+       return asynSuccess;
+   }
    pC_->getDoubleParam(axisNo_, pC_->GalilMotorEncoderSyncTol_, &pos_diff_tol);
    pC_->getDoubleParam(axisNo_, pC_->GalilMotorPosSyncTotal_, &syncPositionTotal);
    //Calculate step count from existing encoder_position
