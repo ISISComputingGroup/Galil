@@ -264,6 +264,10 @@
 
 #define GalilMotorPosSyncTotalString			"MOTOR_POS_SYNC_TOTAL"
 
+#define GalilMotorPwrDetString			"MOTOR_PWRDET"
+#define GalilMotorHomeDriftString             "MOTOR_HOME_DRIFT"
+#define GalilMotorHomeDriftTotalString             "MOTOR_HOME_DRIFT_TOTAL"
+
 //C++ "To String with Precision" static function template
 template <typename T>
 string tsp(const T a_value, const int n = 6);
@@ -699,8 +703,11 @@ protected:
   int GalilEncoderSmooth_;
   int GalilMotorDly_;
   int GalilMotorPosSyncTotal_;
+  int GalilMotorPwrDet_;
 
   int GalilHomingRoutine_;
+  int GalilMotorHomeDrift_;
+  int GalilMotorHomeDriftTotal_;
 
   int GalilCommunicationError_;
   #define LAST_GALIL_PARAM GalilCommunicationError_
