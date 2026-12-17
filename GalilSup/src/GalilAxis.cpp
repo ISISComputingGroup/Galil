@@ -1396,14 +1396,14 @@ asynStatus GalilAxis::syncPosition(void)
    //Retrieve needed params
    status |= pC_->getDoubleParam(axisNo_, pC_->motorResolution_, &mres);
    status |= pC_->getDoubleParam(axisNo_, pC_->GalilEncoderResolution_, &eres);
-   if (status || abs(motor_type) == 1 || !ueip_) // only continue if stepper and using an encoder
+   if (status || abs(motor_type) == 1) // only continue if stepper
    {
        return asynSuccess;
    }
    pC_->getDoubleParam(axisNo_, pC_->GalilMotorEncoderSyncTol_, &pos_diff_tol);
    pC_->getDoubleParam(axisNo_, pC_->GalilMotorPosSyncTotal_, &syncPositionTotal);
    //Calculate step count from existing encoder_position
-   double new_motor_pos = encoder_position_ * (eres/mres);
+   double new_pos = (ueip_ ? encoder_position_ * (eres/mres) : motor_position_ * (mres/eres));
    double pos_diff_egu = encoder_position_ * eres - motor_position_ * mres;
    if (pos_diff_tol <= 0.0)
    {
@@ -1415,13 +1415,18 @@ asynStatus GalilAxis::syncPosition(void)
        std::cerr << "syncPosition axis " << axisName_ << "OK: Current (Encoder - Motor) EGU drift: " << pos_diff_egu << " < " << pos_diff_tol << " tolerance" << std::endl;
        return asynSuccess;
    }
-   sprintf(pC_->cmd_, "DP%c=%.0lf", axisName_, new_motor_pos);  //Stepper motor, main register for step count
+   if (ueip_) {
+       sprintf(pC_->cmd_, "DP%c=%.0lf", axisName_, new_pos);
+   } else {
+       sprintf(pC_->cmd_, "DE%c=%.0lf", axisName_, new_pos);
+   }
    //Write command to controller
    status = pC_->sync_writeReadController();
    if (status == asynSuccess) {
        syncPositionTotal += fabs(pos_diff_egu);
        pC_->setDoubleParam(axisNo_, pC_->GalilMotorPosSyncTotal_, syncPositionTotal);
-       std::cerr << "syncPosition axis " << axisName_ << " changed stepper motor counts from " << motor_position_ << " to " << new_motor_pos << std::endl;
+       std::cerr << "syncPosition axis " << axisName_ << " changed stepper " << (ueip_ ? "motor" : "encoder") << " counts from " << 
+            (ueip_ ? motor_position_ : encoder_position_) << " to " << new_pos << std::endl;
        std::cerr << "syncPosition axis " << axisName_ << " this is " << pos_diff_egu << " EGU correction, absolute total corrections " << syncPositionTotal << " EGU" << std::endl;
    }
    return (asynStatus)status;
