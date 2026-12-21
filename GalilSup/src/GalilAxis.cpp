@@ -1415,6 +1415,7 @@ asynStatus GalilAxis::syncPosition(void)
        std::cerr << "syncPosition axis " << axisName_ << "OK: Current (Encoder - Motor) EGU drift: " << pos_diff_egu << " < " << pos_diff_tol << " tolerance" << std::endl;
        return asynSuccess;
    }
+   // we don't call setPosition() directly as that also sets encoder and clears power loss detect variable
    sprintf(pC_->cmd_, "DP%c=%.0lf", axisName_, new_motor_pos);  //Stepper motor, main register for step count
    //Write command to controller
    status = pC_->sync_writeReadController();
@@ -1487,8 +1488,20 @@ asynStatus GalilAxis::setPosition(double position)
   //GalilAxis position changed via MR SET field, inform any GalilCSAxis
   setPositionOut_ = true;
 
+  // clear power loss detect variable
+  clearPowerLossDetect();
+
   //Always return success. Dont need more error mesgs
   return asynSuccess;
+}
+
+void GalilAxis::clearPowerLossDetect()
+{
+  int pwrdet;
+  if (pC_->getIntegerParam(axisNo_, pC_->GalilMotorPwrDet_, &pwrdet) == asynSuccess) {
+      sprintf(pC_->cmd_, "pdet%d=%d", axisNo_, pwrdet);
+      pC_->sync_writeReadController();
+  }
 }
 
 /** Set the current position of the encoder.
@@ -2794,8 +2807,18 @@ asynStatus GalilAxis::jogAfterHome(void) {
       //Position registers always set to 0 in dial coordinates
       //Use OFF to give correct user position
       //Program motor position register
+      double pos_drift, pos_drift_total;
+      // home position is 0 so if we are non-zero after a home the
+      // home position has drifted slightly in reporducibility
+      if (ueip_ || motorIsServo_) {
+          pos_drift = encoder_position_ * eres;
+      } else {
+          pos_drift = motor_position_ * mres;
+      }
+      pC_->setDoubleParam(axisNo_, pC_->GalilMotorHomeDrift_, pos_drift);
       if (apply_home) {
-          std::cerr << "JogAfterHome:  redefine position to 0 for " << axisName_ << std::endl; 
+          std::cerr << "JogAfterHome:  Axis " << axisName_ << ": redefining readback to 0" << std::endl;
+          std::cerr << "JogAfterHome:  Axis " << axisName_ << ": this location is " << pos_drift << " EGU different to last home" << std::endl;
           sprintf(pC_->cmd_, "DP%c=0", axisName_);
           pC_->sync_writeReadController();
           //Program encoder position register
@@ -2803,8 +2826,14 @@ asynStatus GalilAxis::jogAfterHome(void) {
              sprintf(pC_->cmd_, "DE%c=0", axisName_);
              pC_->sync_writeReadController();
           }
+          // clear power loss detect variable
+          clearPowerLossDetect();
+          // keep running total of drift across several homes
+          if (!pC_->getDoubleParam(axisNo_, pC_->GalilMotorHomeDriftTotal_, &pos_drift_total)) {
+              pC_->setDoubleParam(axisNo_, pC_->GalilMotorHomeDriftTotal_, pos_drift + pos_drift_total);
+          }
       } else {
-          std::cerr << "JogAfterHome:  not applying home positon for " << axisName_ << std::endl; 
+          std::cerr << "JogAfterHome:  Axis " << axisName_ << ": not applying home positon as per NO_APPLY_HOMEPOS env variable" << std::endl;
       }
       
       //Give ample time for position register updates to complete
